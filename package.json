@@ -1,0 +1,22 @@
+{
+  "name": "euronep-backend",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "axios": "^1.13.2",
+    "basic-auth": "^2.0.1",
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "fast-xml-parser": "^5.3.3",
+    "multer": "^2.0.1",
+    "node-cron": "^4.2.1"
+  },
+  "author": "Maj",
+  "license": "ISC",
+  "devDependencies": {
+    "nodemon": "^3.1.10"
+  }
+}

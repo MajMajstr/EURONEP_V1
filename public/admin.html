@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel</title>
+  <style>
+    body {
+      font-family: 'Kumbh Sans', sans-serif;
+      background: #d2d2d0;
+      padding: 2rem;
+    }
+    form {
+      background: white;
+      padding: 2rem;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+      max-width: 900px;
+      margin: auto;
+    }
+    label {
+      display: block;
+      margin-top: 1rem;
+      font-weight: bold;
+    }
+    input, textarea, select {
+      width: 100%;
+      padding: 0.5rem;
+      margin-top: 0.5rem;
+      border: 1px solid #aaa;
+      border-radius: 5px;
+    }
+    .checkboxes label {
+      display: inline-block;
+      margin-right: 1rem;
+      font-weight: normal;
+    }
+    .oglas-kartica {
+      background: white;
+      padding: 1rem;
+      margin: 1rem;
+      border-radius: 8px;
+      box-shadow: 0 0 6px rgba(0,0,0,0.1);
+      width: 300px;
+    }
+    #vsiOglasi {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .preview-imgs img {
+      width: 100px;
+      margin: 5px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Dodaj ali Uredi oglas</h1>
+  <form id="oglasForm" enctype="multipart/form-data">
+    <input type="hidden" id="oglas-id" />
+
+    <label for="naslov">Naslov oglasa</label>
+    <input type="text" id="naslov" name="naslov" required />
+
+    <label for="cena">Cena</label>
+    <input type="number" id="cena" name="cena"  />
+
+    <label for="objava">Vrsta objave</label>
+    <select id="objava" name="objava" required>
+      <option value="prodamo">Prodamo</option>
+      <option value="oddamo">Oddamo</option>
+      <option value="kupimo">Kupimo</option>
+      <option value="najamemo">Najamemo</option>
+    </select>
+    <label for="tip">Tip nepremičnine</label>
+    <select id="tip" name="tip" required>
+      <option>Hiša</option>
+      <option>Stanovanje</option>
+      <option>Posest</option>
+      <option>Poslovni prostor</option>
+    </select>
+
+    <label for="regija">Regija</label>
+    <select id="regija" name="regija" required>
+      <option>Ljubljana</option>
+      <option>Dolenjska</option>
+      <option>Primorska</option>
+      <option>Gorenjska</option>
+      <option>Notranjska</option>
+      <option>Štajerska</option>
+      <option>Pomurska</option>
+      <option>Zasavska</option>
+      <option>Savinjska</option>
+      <option>Koroška</option>
+      <option>Podravska</option>
+    </select>
+
+    <label for="opis">Opis</label>
+    <textarea id="opis" name="opis" rows="10" placeholder="Vnesi opis"></textarea>
+
+    <label>Lastnosti</label>
+    <input name="velikost" placeholder="📐 velikost m2" />
+    <input name="spalnice" placeholder="🛏 spalnice" />
+    <input name="kopalnice" placeholder="🛁 kopalnice" />
+    <input name="parkirnaMesta" placeholder="🚗 parkirna mesta" />
+
+    <div class="checkboxes">
+      <label><input type="checkbox" name="balkon" /> 🌄 Balkon</label>
+      <label><input type="checkbox" name="klima" /> ❄️ Klima</label>
+      <label><input type="checkbox" name="dvigalo" /> 🛗 Dvigalo</label>
+      <label><input type="checkbox" name="shramba" /> 📦 Shramba</label>
+    </div>
+
+    <label for="slike">Dodaj slike</label>
+    <input type="file" id="slike" name="slike" multiple />
+    <div id="previewSlike" class="preview-imgs"></div>
+
+    <button type="submit" style="margin-top: 1rem;">💾 Shrani oglas</button>
+
+	<button id="dimedia-import-btn" type="button">
+	  🔁 Uvozi/Osveži partnerjeve oglase (Dimedia)
+	</button>
+	<div id="dimedia-status" style="margin-bottom:1rem;font-style:italic;"></div>
+
+  </form>
+
+
+
+  <h2>Obstoječi oglasi</h2>
+  <div id="vsiOglasi"></div>
+
+  <script>
+    let oglasi = [];
+
+  document.addEventListener("DOMContentLoaded", () => {
+    fetch("/api/oglasi")
+      .then(res => res.json())
+      .then(data => {
+        oglasi = data;
+        prikaziOglase();
+      });
+
+    document.getElementById("slike").addEventListener("change", (e) => {
+      const preview = document.getElementById("previewSlike");
+      preview.innerHTML = "";
+      [...e.target.files].forEach(file => {
+        const img = document.createElement("img");
+        img.src = URL.createObjectURL(file);
+        preview.appendChild(img);
+      });
+    });
+  const dimediaBtn = document.getElementById("dimedia-import-btn");
+  const statusEl = document.getElementById("dimedia-status");
+
+  dimediaBtn.addEventListener("click", async () => {
+    statusEl.textContent = "Zaganjam uvoz partnerjevih oglasov ...";
+    try {
+      const res = await fetch("/api/dimedia/import", { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Napaka");
+
+      statusEl.textContent = data.message || "Import končan.";
+
+      const refreshed = await fetch("/api/oglasi");
+      oglasi = await refreshed.json();
+      prikaziOglase();
+    } catch (err) {
+      console.error(err);
+      statusEl.textContent = "❌ Napaka pri Dimedia importu.";
+    }
+  });  
+});
+
+  function izbrisiSliko(oglasId, stevilka) {
+    if (!confirm("Ali res želiš izbrisati to sliko?")) return;
+
+    fetch(`/api/oglas/${oglasId}/slika/${stevilka}`, { method: "DELETE" })
+
+      .then(res => res.json())
+      .then(data => {
+        alert(data.message || "✅ Slika izbrisana");
+        location.reload();
+      })
+      .catch(err => {
+        console.error(err);
+        alert("❌ Napaka pri brisanju slike.");
+      });
+  }
+
+  function premakniSliko(oglasId, stevilka, smer) {
+    fetch(`/api/oglas/${oglasId}/slika/${stevilka}/move`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ smer })
+    })
+      .then(res => res.json())
+      .then(data => {
+        alert(data.message || "✅ Slika premaknjena");
+        location.reload();
+      })
+      .catch(err => {
+        console.error(err);
+        alert("❌ Napaka pri premikanju slike.");
+      });
+  }
+
+
+  function prikaziOglase() {
+    const container = document.getElementById("vsiOglasi");
+    container.innerHTML = "";
+    oglasi.forEach((oglas, index) => {
+      const slika = oglas.slikeBase ? `${oglas.slikeBase}/1.jpg` : "";
+
+      const div = document.createElement("div");
+      div.className = "oglas-kartica";
+      div.innerHTML = `
+        <h3>${oglas.naslov}</h3>
+        <p><strong>Cena:</strong>${oglas.cena && !isNaN(Number(oglas.cena)) ? " " + oglas.cena + " €" : " Ni določena"}</p>
+        <img src="${slika}" style="width:100%" onerror="this.style.display='none'" />
+        <button onclick="urediOglas(${index})">✏️ Uredi</button>
+        <button onclick="izbrisiOglas('${oglas.id}')">🗑️ Izbriši</button>
+        <button onclick="window.open('oglas.html?id=${oglas.id}', '_blank')">👁️ Ogled</button>
+      `;
+      container.appendChild(div);
+    });
+  }
+
+  function urediOglas(index) {
+    const oglas = oglasi[index];
+    document.getElementById("oglas-id").value = oglas.id || "";
+    document.getElementById("naslov").value = oglas.naslov;
+    document.getElementById("cena").value = oglas.cena;
+    document.getElementById("tip").value = oglas.tip;
+    document.getElementById("regija").value = oglas.regija;
+    document.getElementById("opis").value = oglas.opis || "";
+    document.getElementById("objava").value = oglas.objava || "prodamo";
+
+    const preview = document.getElementById("previewSlike");
+    preview.innerHTML = "";
+
+    if (oglas.slikeBase && oglas.steviloSlik > 0) {
+      for (let i = 1; i <= oglas.steviloSlik; i++) {
+        const div = document.createElement("div");
+        div.style.display = "inline-block";
+        div.style.margin = "5px";
+        div.style.position = "relative";
+
+        const img = document.createElement("img");
+        img.src = `${oglas.slikeBase}/${i}.jpg`;
+        img.style.width = "100px";
+
+        const delBtn = document.createElement("button");
+        delBtn.textContent = "🗑️";
+        delBtn.type = "button";
+        delBtn.style.position = "absolute";
+        delBtn.style.top = "0";
+        delBtn.style.right = "0";
+        delBtn.onclick = () => izbrisiSliko(oglas.id, i);
+
+        const upBtn = document.createElement("button");
+        upBtn.textContent = "⬆️";
+        upBtn.type = "button";
+        upBtn.style.position = "absolute";
+        upBtn.style.left = "0";
+        upBtn.style.top = "0";
+        upBtn.onclick = () => premakniSliko(oglas.id, i, "up");
+
+        const downBtn = document.createElement("button");
+        downBtn.textContent = "⬇️";
+        downBtn.type = "button";
+        downBtn.style.position = "absolute";
+        downBtn.style.left = "0";
+        downBtn.style.bottom = "0";
+        downBtn.onclick = () => premakniSliko(oglas.id, i, "down");
+
+        div.appendChild(img);
+        div.appendChild(delBtn);
+        div.appendChild(upBtn);
+        div.appendChild(downBtn);
+        preview.appendChild(div);
+      }
+    }
+
+    const l = oglas.lastnosti || {};
+    document.querySelector("[name='velikost']").value = l.velikost || "";
+    document.querySelector("[name='spalnice']").value = l.spalnice || "";
+    document.querySelector("[name='kopalnice']").value = l.kopalnice || "";
+    document.querySelector("[name='parkirnaMesta']").value = l.parkirnaMesta || "";
+    document.querySelector("[name='balkon']").checked = l.balkon || false;
+    document.querySelector("[name='klima']").checked = l.klima || false;
+    document.querySelector("[name='dvigalo']").checked = l.dvigalo || false;
+    document.querySelector("[name='shramba']").checked = l.shramba || false;
+  }
+
+  function izbrisiOglas(id) {
+    if (confirm("Ali res želiš izbrisati oglas?")) {
+      fetch(`/api/oglasi/${id}`, {
+        method: "DELETE"
+      })
+      .then(res => {
+        if (!res.ok) throw new Error("Napaka pri brisanju");
+        oglasi = oglasi.filter(o => o.id !== id);
+        prikaziOglase();
+        alert("🗑️ Oglas izbrisan.");
+      })
+      .catch(err => {
+        console.error("Napaka pri brisanju:", err);
+        alert("❌ Napaka pri brisanju oglasa.");
+      });
+    }
+  }
+
+  document.getElementById("oglasForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const oglasId = document.getElementById("oglas-id").value || crypto.randomUUID();
+    const formData = new FormData();
+
+ 
+
+  // 👇 zgradimo formData ročno
+  formData.append("id", oglasId);
+  formData.append("naslov", document.getElementById("naslov").value);
+  const cenaValue = document.getElementById("cena").value;
+  formData.append("objava", document.getElementById("objava").value);
+  formData.append("tip", document.getElementById("tip").value);
+  formData.append("regija", document.getElementById("regija").value);
+  formData.append("opis", document.getElementById("opis").value);
+  formData.append("slikeBase", `data/uploads/images/${oglasId}`);
+
+  if (cenaValue.trim() !== "") {
+    formData.append("cena", cenaValue.trim());
+  }
+
+
+  
+
+  ["velikost", "spalnice", "kopalnice", "parkirnaMesta"].forEach(name => {
+  const value = document.querySelector(`[name='${name}']`).value;
+  if (value) {
+    formData.append(name, value);
+  }
+  });
+
+  ["balkon", "klima", "dvigalo", "shramba"].forEach(name => {
+    if (document.querySelector(`[name='${name}']`).checked) {
+      formData.append(name, "on");
+    }
+  });
+
+  const slikeInput = document.getElementById("slike");
+  for (const file of slikeInput.files) {
+    formData.append("slike", file);
+  }
+
+
+  
+  
+
+  try {
+    const res = await fetch("/api/nepremicnine", {
+      method: "POST",
+      body: formData,
+      headers: {
+        "x-id": oglasId
+      }
+    });
+
+    const result = await res.json();
+    if (res.ok) {
+      alert("✅ Oglas uspešno shranjen.");
+      e.target.reset();
+      document.getElementById("previewSlike").innerHTML = "";
+      const refreshed = await fetch("/api/oglasi");
+      oglasi = await refreshed.json();
+      prikaziOglase();
+      location.reload();
+    } else {
+      alert("❌ Napaka: " + result.error);
+    }
+  } catch (err) {
+    console.error(err);
+    alert("❌ Napaka pri povezavi s strežnikom.");
+  }
+});
+  </script>
+</body>
+</html>

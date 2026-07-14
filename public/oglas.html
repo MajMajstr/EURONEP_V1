@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Euronep</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kumbh+Sans&display=swap" rel="stylesheet">
+
+     <!-- Consent Manager (avtomatsko blokira skripte po GDPR) -->
+     <script type="text/javascript" data-cmp-ab="1" src="https://cdn.consentmanager.net/delivery/autoblocking/db444374f2e0f.js" data-cmp-host="c.delivery.consentmanager.net" data-cmp-cdn="cdn.consentmanager.net" data-cmp-codesrc="16"></script>
+
+     <!-- Google Analytics (po soglasju) -->
+     <script async type="text/plain" data-cmp-type="statistics" src="https://www.googletagmanager.com/gtag/js?id=G-93GCXRNMB4"></script>
+     <script type="text/plain" data-cmp-type="statistics">
+       window.dataLayer = window.dataLayer || [];
+       function gtag(){dataLayer.push(arguments);}
+       gtag('js', new Date());
+       gtag('config', 'G-93GCXRNMB4');
+     </script>
+ 
+    <!-- Meta Pixel Code -->
+     <script>
+     !function(f,b,e,v,n,t,s)
+     {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+     n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+     if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+     n.queue=[];t=b.createElement(e);t.async=!0;
+     t.src=v;s=b.getElementsByTagName(e)[0];
+     s.parentNode.insertBefore(t,s)}(window, document,'script',
+     'https://connect.facebook.net/en_US/fbevents.js');
+     fbq('init', '1216630436472819');
+     fbq('track', 'PageView');
+     </script>
+     <noscript><img height="1" width="1" style="display:none"
+     src="https://www.facebook.com/tr?id=1216630436472819&ev=PageView&noscript=1"
+     /></noscript>
+     <!-- End Meta Pixel Code -->
+</head>
+    <body style="background-color: rgb(210,210,208);">
+        <nav class="navbar">
+            <div class="navbar_container">
+                <a href="index.html" id="navbar__logo">EURONEP nepremičnine</a>
+                <div class="navbar__toggle" id="mobile-menu">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </div>
+                <ul class="navbar__menu">
+                    <li class="navbar__item">
+                        <a href="prodamo.html" class="navbar__links">
+                            PRODAMO
+                        </a>
+                    </li>
+                    <li class="navbar__item">
+                        <a href="oddamo.html" class="navbar__links">
+                            ODDAMO
+                        </a>
+                    </li>
+                    <li class="navbar__item">
+                        <a href="kupimo.html" class="navbar__links">
+                            KUPIMO
+                        </a>
+                    </li>
+                    <li class="navbar__item">
+                        <a href="najamemo.html" class="navbar__links">
+                            NAJAMEMO
+                        </a>
+                    </li>
+                    <li class="navbar__item">
+                        <a href="kontakt.html" class="navbar__links">
+                            KONTAKT
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+
+        <!--Hero section-->
+    
+<!-- Slideshow container -->
+
+
+          <h1 class="naslov" id="naslov-oglasa"></h1>
+            <h2 class="cena" id="cena-oglasa"></h2>
+
+            <div class="oglas-vsebina">
+                <div class="slideshow-container" id="slideshow"></div>
+                <div class="glavni-podatki">
+                <div class="thumbnails" id="thumbnails"></div>
+                <p id="kratek-opis"></p>
+                </div>
+                <div class="lastnosti" id="ikone-podatki"></div>
+                <div class="razlaga" id="opis"></div>
+            </div>
+
+<!-- footer section -->
+    <div class="footer__container">
+        <div class="footer__links">
+            <div class="footer__link--wrapper">
+                <div class="footer__link--items">
+                   <img src="assets/logo-image.jpg" alt="pic" id="services__logo"> 
+                </div>
+            </div>
+            <div class="footer__link--wrapper">
+                <div class="footer__link--items">
+                    <h2>EURONEP NEPREMIČNINE</h1>
+                    <h3>Tomaž Končina s.p.</h2>
+                    <h3>Velika Loka 20, 8212 Velika Loka</h3>
+                </div>
+            </div>
+            <div class="footer__link--wrapper">
+                <div class="footer__link--items">
+                    <h2>KONTAKT</h1>
+                    <h3>Tel. +386 31 394 701</h2>
+                    <h3>tomaz.koncina@gmail.com</h2>
+                    <a href="assets/splosni_pogoji.pdf">splošni pogoji poslovanja</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+        <script>
+
+            const menu = document.querySelector('#mobile-menu');
+            const menuLinks = document.querySelector('.navbar__menu');
+            if (menu && menuLinks) {
+            menu.addEventListener('click', () => {
+                menu.classList.toggle('is-active');
+                menuLinks.classList.toggle('active');
+            });
+            }
+            const slideIndex = { value: 1 };
+            document.addEventListener("DOMContentLoaded", () => {
+            const id = new URLSearchParams(location.search).get("id");
+            fetch("data/nepremicnine.json")
+                .then(res => res.json())
+                .then(data => {
+                const nep = data.find(n => n.id === id);
+                if (!nep) return document.getElementById("naslov-oglasa").textContent = "Oglas ni najden.";
+
+                document.getElementById("naslov-oglasa").textContent = nep.naslov;
+                document.getElementById("cena-oglasa").textContent = nep.cena && !isNaN(nep.cena) ? `${nep.cena} €` : nep.cena;
+                document.getElementById("kratek-opis").textContent = `${nep.tip}, ${nep.regija}`;
+
+                const slideshow = document.getElementById("slideshow");
+                const thumbs = document.getElementById("thumbnails");
+
+                for (let i = 1; i <= 10; i++) {
+                    const img = new Image();
+                    img.src = `${nep.slikeBase}/${i}.jpg`;
+                    img.onerror = () => {};
+                    img.onload = () => {
+                    const slide = document.createElement("div");
+                    slide.className = "mySlides fade";
+                    slide.appendChild(img.cloneNode());
+                    slideshow.appendChild(slide);
+
+                    const thumb = img.cloneNode();
+                    thumb.className = "thumbnail";
+                    thumb.onclick = () => showSlides(slideIndex.value = i);
+                    thumbs.appendChild(thumb);
+
+                    if (slideIndex.value === 1) showSlides(slideIndex.value);
+                    };
+                }
+
+                slideshow.insertAdjacentHTML("beforeend", `
+                    <a class="prev" onclick="plusSlides(-1)">❮</a>
+                    <a class="next" onclick="plusSlides(1)">❯</a>
+                `);
+
+                const ikone = {
+                    velikost: "📐", spalnice: "🛏️", kopalnice: "🛁", parkirnaMesta: "🚗",
+                    balkon: "🏞️", klima: "❄️", dvigalo: "🛗", shramba: "📦"
+                };
+
+                const ikoneDiv = document.getElementById("ikone-podatki");
+                for (const [k, v] of Object.entries(nep.lastnosti || {})) {
+                    if (typeof v === "boolean" && !v) continue;
+                    const el = document.createElement("div");
+                    el.className = "lastnost";
+                    el.innerHTML = `<span>${ikone[k] || "ℹ️"}</span> ${typeof v === "boolean" ? k : v}`;
+                    ikoneDiv.appendChild(el);
+                }
+
+                fetch(`data/uploads/opisi/${nep.id}.html`)
+                    .then(res => res.ok ? res.text() : Promise.reject("Opis ni na voljo"))
+                    .then(opis => document.getElementById("opis").innerHTML = opis)
+                    .catch(() => {
+                    document.getElementById("opis").textContent = "Opis ni na voljo.";
+                    });
+                });
+            });
+
+            function showSlides(n) {
+            const slides = document.getElementsByClassName("mySlides");
+            if (n > slides.length) slideIndex.value = 1;
+            if (n < 1) slideIndex.value = slides.length;
+            Array.from(slides).forEach((s, i) => s.style.display = (i === slideIndex.value - 1) ? "block" : "none");
+            }
+
+            function plusSlides(n) {
+            showSlides(slideIndex.value += n);
+            }
+            </script>
+
+    </body>
+</html>
